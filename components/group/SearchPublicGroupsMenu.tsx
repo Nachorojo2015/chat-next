@@ -67,6 +67,12 @@ export const SearchPublicGroupsMenu = () => {
                   quantity_members={group.quantity_members}
                 />
               ))}
+
+              {searchGroups.length === 0 && (
+                <p className="text-center text-sm opacity-70 mt-4">
+                  Todavía no hay grupos públicos. ¡Crea el primero!
+                </p>
+              )}
             </>
           )}
         </ul>

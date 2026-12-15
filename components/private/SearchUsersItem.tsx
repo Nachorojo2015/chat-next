@@ -1,9 +1,8 @@
 import { createPrivateChat } from "@/actions/private/create-private-chat";
-import { redirect } from "next/navigation";
+import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { toast } from "sonner";
-import { useSession } from "next-auth/react";
-import clsx from "clsx";
+import { useState } from "react";
 
 interface Props {
   id: string;
@@ -18,39 +17,43 @@ export const SearchUsersItem = ({
   username,
   profile_picture,
 }: Props) => {
-  const { data: session } = useSession();
+  const router = useRouter();
+  const [loader, setLoader] = useState(false);
 
   const onCreatePrivateChat = async () => {
+    setLoader(true);
+
     const { ok, message, privateChatId } = await createPrivateChat(id);
+
+    setLoader(false);
 
     if (!ok) {
       return toast.error(message);
     }
 
-    redirect(`/p/${privateChatId}`);
+    router.push(`/p/${privateChatId}`);
   };
 
   return (
-    <div
-      className={clsx(
-        "flex items-center gap-4 hover:bg-base-300 p-2 rounded-lg transition cursor-pointer",
-        {
-          "hidden": session?.user?.username === username,
-        }
-      )}
+    <button
+      type="button"
+      disabled={loader}
+      className="flex items-center gap-4 hover:bg-base-300 p-2 rounded-lg transition cursor-pointer w-full text-left disabled:opacity-60"
       onClick={onCreatePrivateChat}
+      title={`Chatear con ${fullname}`}
     >
       <Image
-        src={profile_picture}
-        alt="group-image"
-        width={30}
-        height={30}
-        className="object-cover rounded-full w-12 h-12"
+        src={profile_picture || "/user-default.png"}
+        alt={fullname}
+        width={48}
+        height={48}
+        className="object-cover rounded-full w-12 h-12 shrink-0"
       />
-      <div>
-        <p>{fullname}</p>
-        <p>{username}</p>
+      <div className="min-w-0 flex-1">
+        <p className="font-medium truncate">{fullname}</p>
+        <p className="text-sm opacity-70 truncate">@{username}</p>
       </div>
-    </div>
+      {loader && <span className="loading loading-spinner loading-sm"></span>}
+    </button>
   );
 };

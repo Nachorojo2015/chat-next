@@ -23,109 +23,77 @@ export const ChatCard = ({
   const { data: session } = useSession();
 
   const location = usePathname();
-  const chatId = location.split("/").pop();
+  const isActive = location.split("/").pop() === id;
 
-  if (typeChat === "private") {
-    return (
-      <Link
-        href={`/p/${id}`}
-        className={clsx(
-          "flex items-center gap-4 p-2 rounded-lg transition relative",
-          {
-            "bg-base-300": chatId === id,
-            "hover:bg-base-300": chatId !== id,
-          },
-        )}
-      >
-        <span className="absolute top-2 right-2 text-sm">
-          {formatLastMessageChatTime(sent_at)}
-        </span>
-        <Image
-          src={other_profile_picture}
-          alt="chat-image"
-          width={40}
-          height={40}
-          className="w-12 h-12 object-cover rounded-full"
-        />
-        <div>
-          <p>{other_fullname}</p>
+  const isGroup = typeChat === "group";
 
-          {/* Tipos de mensaje */}
-          {message_type === "image" && (
-            <div className="flex items-center gap-1">
-              <ImageIcon size={20} />
-              <span>Imagen</span>
-            </div>
-          )}
+  const href = isGroup ? `/g/${id}` : `/p/${id}`;
+  const name = isGroup ? title : other_fullname;
+  const image = isGroup
+    ? picture || "/group-default.png"
+    : other_profile_picture || "/user-default.png";
 
-          {message_type === "video" && (
-            <div className="flex items-center gap-1">
-              <Video size={20} />
-              <span>Video</span>
-            </div>
-          )}
+  // Prefijo del autor: "Tú" si lo mandé yo; en grupos, el nombre de quien lo mandó
+  const isMine = Boolean(username) && session?.user?.username === username;
+  const author = isMine ? "Tú" : isGroup ? fullname : null;
 
-          {message_type === "text" && (
-            <p className="truncate max-w-[220px]">
-              {session?.user?.username === username ? "Tú:" : ""} {content}
-            </p>
+  return (
+    <Link
+      href={href}
+      className={clsx("flex items-center gap-3 p-2 rounded-lg transition", {
+        "bg-base-300": isActive,
+        "hover:bg-base-300": !isActive,
+      })}
+    >
+      <Image
+        src={image}
+        alt={name ?? "chat"}
+        width={48}
+        height={48}
+        className="w-12 h-12 shrink-0 object-cover rounded-full"
+      />
+
+      <div className="flex-1 min-w-0">
+        <div className="flex items-center gap-2">
+          <p className="font-medium truncate flex-1">{name}</p>
+          <span className="text-xs opacity-60 shrink-0">
+            {formatLastMessageChatTime(sent_at)}
+          </span>
+        </div>
+
+        <div className="flex items-center gap-2 text-sm opacity-70">
+          <div className="flex items-center gap-1 min-w-0 flex-1">
+            {author && message_type && (
+              <span className="shrink-0">{author}:</span>
+            )}
+
+            {/* Tipos de mensaje */}
+            {message_type === "image" && (
+              <>
+                <ImageIcon size={16} className="shrink-0" />
+                <span>Imagen</span>
+              </>
+            )}
+
+            {message_type === "video" && (
+              <>
+                <Video size={16} className="shrink-0" />
+                <span>Video</span>
+              </>
+            )}
+
+            {message_type === "text" && (
+              <span className="truncate">{content}</span>
+            )}
+
+            {!message_type && <span className="italic">Sin mensajes</span>}
+          </div>
+
+          {isGroup && (
+            <Users size={16} className="shrink-0" aria-label="Grupo" />
           )}
         </div>
-      </Link>
-    );
-  }
-
-  if (typeChat === "group") {
-    return (
-      <Link
-        href={`/g/${id}`}
-        className={clsx(
-          "flex items-center gap-4 p-2 rounded-lg transition relative",
-          {
-            "bg-base-300": chatId === id,
-            "hover:bg-base-300": chatId !== id,
-          },
-        )}
-      >
-        <span className="absolute top-2 right-2 text-sm">
-          {formatLastMessageChatTime(sent_at)}
-        </span>
-
-        <Users className="absolute bottom-2 right-2" size={18} />
-
-        <Image
-          src={picture}
-          alt="chat-image"
-          width={40}
-          height={40}
-          className="w-12 h-12 object-cover rounded-full"
-        />
-        <div>
-          <p>{title}</p>
-
-          {/* Tipos de mensaje */}
-          {message_type === "image" && (
-            <div className="flex items-center gap-1">
-              <ImageIcon size={20} />
-              <span>Imagen</span>
-            </div>
-          )}
-
-          {message_type === "video" && (
-            <div className="flex items-center gap-1">
-              <Video size={20} />
-              <span>Video</span>
-            </div>
-          )}
-
-          {message_type === "text" && (
-            <p className="truncate max-w-[220px]">
-              {session?.user?.username === username ? "Tú" : fullname}:{" "}
-              {content}
-            </p>
-          )}
-        </div>
-      </Link>
-    );
-  }
+      </div>
+    </Link>
+  );
 };

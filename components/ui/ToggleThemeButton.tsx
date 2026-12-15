@@ -1,32 +1,35 @@
 import { SunMoon } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { getCurrentTheme, THEME_STORAGE_KEY } from "@/utils/theme";
 
 export const ToggleThemeButton = () => {
-  const [dark, setDark] = useState(() => {
-    const savedTheme = localStorage.getItem("theme");
-    return savedTheme === "dark";
-  });
+  // El tema ya fue aplicado antes de pintar (script en app/layout.tsx); solo lo leemos
+  const [dark, setDark] = useState(() => getCurrentTheme() === "dark");
 
   const toggleTheme = () => {
-    setDark((prev) => !prev);
+    const theme = dark ? "light" : "dark";
+
+    document.documentElement.setAttribute("data-theme", theme);
+    localStorage.setItem(THEME_STORAGE_KEY, theme);
+    setDark(!dark);
   };
 
-  useEffect(() => {
-    const html = document.documentElement;
-    const theme = dark ? "dark" : "light";
-
-    html.setAttribute("data-theme", theme);
-    localStorage.setItem("theme", theme);
-  }, [dark]);
-
   return (
-    <div
+    <button
+      type="button"
       onClick={toggleTheme}
-      className="flex items-center gap-2 cursor-pointer"
+      className="flex items-center gap-2 cursor-pointer w-full"
     >
       <SunMoon size={32} />
-      <p>Cambiar tema</p>
-      <input type="checkbox" checked={dark} readOnly className="toggle" />
-    </div>
+      <span>Cambiar tema</span>
+      <input
+        type="checkbox"
+        checked={dark}
+        readOnly
+        tabIndex={-1}
+        className="toggle ml-auto"
+        aria-label="Tema oscuro"
+      />
+    </button>
   );
 };

@@ -22,19 +22,23 @@ export const JoinGroupButton = ({ groupId }: { groupId: string }) => {
       return toast.error(message);
     }
 
+    toast.success("Te uniste al grupo");
     router.refresh();
   };
 
   return (
     <button
       disabled={loader}
-      className="btn btn-ghost shadow-none ml-auto"
+      className="btn btn-primary w-full"
       onClick={onJoinGroup}
     >
       {loader ? (
         <span className="loading loading-spinner loading-sm"></span>
       ) : (
-        <SquarePlus />
+        <>
+          <SquarePlus size={20} />
+          Unirse al grupo
+        </>
       )}
     </button>
   );

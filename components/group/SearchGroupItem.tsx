@@ -14,28 +14,24 @@ export const SearchGroupItem = ({
   picture,
   quantity_members,
 }: Props) => {
-  
-
-  
-
   return (
-    <Link 
+    <Link
       href={`/g/${id}`}
       className="flex items-center gap-4 hover:bg-base-300 p-2 rounded-lg transition cursor-pointer"
     >
       <Image
-        src={picture}
-        alt="group-image"
-        width={30}
-        height={30}
-        className="object-cover rounded-full w-12 h-12"
+        src={picture || "/group-default.png"}
+        alt={title}
+        width={48}
+        height={48}
+        className="object-cover rounded-full w-12 h-12 shrink-0"
       />
-      <div>
-        <p>{title}</p>
-        <p>
-          {quantity_members > 1
-            ? `${quantity_members} miembros`
-            : `${quantity_members} miembro`}
+      <div className="min-w-0 flex-1">
+        <p className="font-medium truncate">{title}</p>
+        <p className="text-sm opacity-70">
+          {Number(quantity_members) === 1
+            ? "1 miembro"
+            : `${quantity_members} miembros`}
         </p>
       </div>
     </Link>

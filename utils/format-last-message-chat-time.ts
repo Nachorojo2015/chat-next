@@ -7,7 +7,7 @@ export const formatLastMessageChatTime = (timestamp: Date | null) => {
   const isSameDay = date.toDateString() === now.toDateString();
 
   // Día de la semana (0 = domingo, 6 = sábado)
-  const daysOfWeek = ["dom", "lun", "mar", "mie", "jue", "vie", "sab"];
+  const daysOfWeek = ["dom", "lun", "mar", "mié", "jue", "vie", "sáb"];
   // Meses abreviados
   const months = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
 

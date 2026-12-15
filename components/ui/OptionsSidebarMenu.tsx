@@ -1,5 +1,5 @@
 import { useSidebarStore } from "@/store/sidebar-store";
-import { Earth, EllipsisVertical, User, Users } from "lucide-react";
+import { Earth, Plus, User, Users } from "lucide-react";
 
 export const OptionsSidebarMenu = () => {
 
@@ -8,8 +8,8 @@ export const OptionsSidebarMenu = () => {
 
   return (
     <div className="dropdown dropdown-top dropdown-end ml-auto mb-4 mr-4">
-      <div tabIndex={0} role="button" className="btn btn-ghost m-1" title="Nuevo mensaje">
-        <EllipsisVertical />
+      <div tabIndex={0} role="button" className="btn btn-primary btn-circle m-1 shadow" title="Nuevo chat">
+        <Plus />
       </div>
       <ul
         tabIndex={-1}

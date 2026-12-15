@@ -1,13 +1,17 @@
 import type { Metadata } from "next";
 import "./globals.css";
-import { Toaster } from "sonner";
 import { Providers } from "@/components/providers/Providers";
+import { ThemedToaster } from "@/components/ui/ThemedToaster";
+import { themeInitScript } from "@/utils/theme";
+
+const description =
+  "Únete a Chat Next para conocer miles de grupos creados por la comunidad. Busca contenido de tu interés y disfruta.";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://chat-next-two.vercel.app"),
 
   title: "Chat Next",
-  description: "Unete a chat next para conocer miles de grupos creados por la comunidad. Busca contenido de tu interes y disfruta.",
+  description,
 
   alternates: {
     canonical: "https://chat-next-two.vercel.app",
@@ -15,15 +19,15 @@ export const metadata: Metadata = {
 
   openGraph: {
     title: "Chat Next",
-    description: "Unete a chat next para conocer miles de grupos creados por la comunidad. Busca contenido de tu interes y disfruta.",
+    description,
     url: "https://chat-next-two.vercel.app",
-    siteName: "Mi Sitio",
+    siteName: "Chat Next",
     images: [
       {
         url: "/logo-app.png",
         width: 1200,
         height: 630,
-        alt: "logo aplicattion",
+        alt: "Logo de Chat Next",
       },
     ],
     locale: "es_AR",
@@ -33,7 +37,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "Chat Next",
-    description: "Unete a chat next para conocer miles de grupos creados por la comunidad. Busca contenido de tu interes y disfruta.",
+    description,
     images: ["/logo-app.png"],
   },
 };
@@ -44,9 +48,13 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="es">
+    // suppressHydrationWarning: el script de abajo cambia data-theme antes de hidratar
+    <html lang="es" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+      </head>
       <body className={`antialiased`}>
-        <Toaster />
+        <ThemedToaster />
         <Providers>{children}</Providers>
       </body>
     </html>
