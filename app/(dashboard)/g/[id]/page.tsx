@@ -4,7 +4,9 @@ import { MediaFileMessage } from "@/components/messages/MediaFileMessage";
 import { MessageInput } from "@/components/messages/MessageInput";
 import { MessagesContainer } from "@/components/messages/MessagesContainer";
 import BackHome from "@/components/ui/BackHome";
+import { JoinGroupButton } from "@/components/group/JoinGroupButton";
 import Image from "next/image";
+import { notFound } from "next/navigation";
 
 interface Params {
   params: {
@@ -16,6 +18,10 @@ export async function generateMetadata({ params }: Params) {
   const { id } = await params;
   const group = await getGroup({ chatId: id });
 
+  if (!group) {
+    return { title: "Grupo no encontrado" };
+  }
+
   return {
     title: group.title,
     description: group.description,
@@ -26,6 +32,10 @@ export default async function GroupPage({ params }: Params) {
   const { id } = await params;
 
   const group = await getGroup({ chatId: id });
+
+  if (!group) {
+    notFound();
+  }
 
   return (
     <>
@@ -63,13 +73,18 @@ export default async function GroupPage({ params }: Params) {
 
       <MessagesContainer chatId={id} />
 
-      {group.role && (
-        <footer className="flex items-center gap-3 bg-base-200 p-2">
-          <MediaFileMessage chatId={id} />
+      <footer className="flex items-center gap-3 bg-base-200 p-2">
+        {group.role ? (
+          <>
+            <MediaFileMessage chatId={id} />
 
-          <MessageInput chatId={id} />
-        </footer>
-      )}
+            <MessageInput chatId={id} />
+          </>
+        ) : (
+          // Si no es miembro puede leer, pero para escribir tiene que unirse
+          <JoinGroupButton groupId={id} />
+        )}
+      </footer>
     </>
   );
 }

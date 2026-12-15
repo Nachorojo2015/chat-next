@@ -2,6 +2,7 @@
 
 import { auth } from "@/lib/auth";
 import { pool } from "@/lib/db";
+import { notifyChatAdded } from "@/lib/chat-notifications";
 
 export const createPrivateChat = async (id: string) => {
   const session = await auth();
@@ -33,6 +34,8 @@ export const createPrivateChat = async (id: string) => {
     const createdPrivateChatId = hasBeenCreatedChatBeforePool.rows[0]?.id;
 
     if (createdPrivateChatId) {
+      // Cerramos la transacción antes de devolver la conexión al pool
+      await client.query("ROLLBACK");
       return {
         ok: true,
         privateChatId: createdPrivateChatId,
@@ -45,10 +48,7 @@ export const createPrivateChat = async (id: string) => {
     RETURNING id`);
 
     if (result.rowCount === 0) {
-      return {
-        ok: false,
-        message: "Error al crear el chat privado",
-      };
+      throw new Error("Error al crear el chat privado");
     }
 
     const privateChatId = result.rows[0]?.id;
@@ -62,10 +62,7 @@ export const createPrivateChat = async (id: string) => {
     );
 
     if (insertMyUserPool.rowCount === 0) {
-      return {
-        ok: false,
-        message: "Error al crear el chat privado",
-      };
+      throw new Error("Error al agregar al usuario al chat privado");
     }
 
     const insertOtherUserPool = await client.query(
@@ -77,13 +74,13 @@ export const createPrivateChat = async (id: string) => {
     );
 
     if (insertOtherUserPool.rowCount === 0) {
-      return {
-        ok: false,
-        message: "Error al crear el chat privado",
-      };
+      throw new Error("Error al agregar al otro usuario al chat privado");
     }
 
     await client.query("COMMIT");
+
+    // Aparece en la lista de chats de los dos usuarios
+    await notifyChatAdded(privateChatId, [session.user!.id, id]);
 
     return {
       ok: true,

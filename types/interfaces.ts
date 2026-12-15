@@ -48,7 +48,8 @@ export interface Group {
   is_public: boolean;
   description: string;
   quantity_members: number;
-  role: "member" | "owner";
+  // null si el usuario de la sesión no es miembro
+  role: "member" | "owner" | null;
 }
 
 export interface GroupItem {

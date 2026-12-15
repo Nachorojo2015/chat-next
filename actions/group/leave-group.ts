@@ -1,19 +1,55 @@
 "use server";
 
 import { auth } from "@/lib/auth";
+import { isUuid } from "@/lib/chat-access";
+import { notifyChatRemoved } from "@/lib/chat-notifications";
 import { pool } from "@/lib/db";
 
 export const leaveGroup = async ({ chatId }: { chatId: string }) => {
   const session = await auth();
-  if (!session) {
-    throw new Error("Unauthorized");
+  const userId = session?.user?.id;
+
+  if (!userId) {
+    return {
+      ok: false,
+      message: "No autorizado",
+    };
+  }
+
+  if (!isUuid(chatId)) {
+    return {
+      ok: false,
+      message: "No eres miembro de este grupo",
+    };
   }
 
   try {
-    await pool.query(
-      "DELETE FROM chat_members WHERE user_id = $1 AND chat_id = $2",
-      [session.user?.id, chatId]
+    const result = await pool.query(
+      `
+      DELETE FROM chat_members ch
+      USING chats c
+      WHERE c.id = ch.chat_id
+        AND c.type = 'group'
+        AND ch.user_id = $1
+        AND ch.chat_id = $2
+      `,
+      [userId, chatId]
     );
+
+    if (!result.rowCount) {
+      return {
+        ok: false,
+        message: "No eres miembro de este grupo",
+      };
+    }
+
+    await notifyChatRemoved([userId], {
+      chatId,
+      reason: "left",
+      // Cualquier grupo se puede seguir viendo con el link después de salir
+      keepAccess: true,
+      byUserId: userId,
+    });
 
     return {
       ok: true,

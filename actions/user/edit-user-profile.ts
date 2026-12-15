@@ -3,6 +3,7 @@
 import { auth } from "@/lib/auth";
 import { uploadImageOrVideo } from "../../utils/upload-image-or-video";
 import { pool } from "@/lib/db";
+import { isAllowedImage } from "@/utils/media-file-type";
 
 interface Props {
   fullname: string;
@@ -12,8 +13,18 @@ interface Props {
 
 export const editUserProfile = async ({ fullname, bio, picture }: Props) => {
   const session = await auth();
-  if (!session) {
-    throw new Error("Unauthorized");
+  if (!session?.user?.id) {
+    return {
+      ok: false,
+      message: "Debes iniciar sesión para editar tu perfil",
+    };
+  }
+
+  if (picture && !isAllowedImage(picture)) {
+    return {
+      ok: false,
+      message: "La foto debe ser JPG, PNG, GIF o WEBP",
+    };
   }
 
   try {

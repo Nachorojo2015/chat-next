@@ -5,6 +5,7 @@ import { MessagesContainer } from "@/components/messages/MessagesContainer";
 import OptionsPrivateChatMenu from "@/components/private/OptionsPrivateChatMenu";
 import BackHome from "@/components/ui/BackHome";
 import Image from "next/image";
+import { notFound } from "next/navigation";
 
 interface Params {
   params: {
@@ -15,6 +16,10 @@ interface Params {
 export async function generateMetadata({ params }: Params) {
   const { id } = await params;
   const privateChat = await getPrivateChat(id);
+
+  if (!privateChat) {
+    return { title: "Chat no encontrado" };
+  }
 
   return {
     title: privateChat.fullname,
@@ -27,9 +32,13 @@ export default async function PrivatePage({ params }: Params) {
 
   const privateChat = await getPrivateChat(id);
 
+  if (!privateChat) {
+    notFound();
+  }
+
   return (
     <>
-      <header className="flex items-center gap-3 bg-base-200">
+      <header className="flex items-center gap-3 bg-base-200 p-1">
         <BackHome />
 
         <div className="flex items-center gap-3">

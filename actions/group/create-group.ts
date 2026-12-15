@@ -4,6 +4,8 @@ import { auth } from "@/lib/auth";
 import { getDefaultPictureUser } from "@/utils/get-default-picture-user";
 import { uploadImageOrVideo } from "@/utils/upload-image-or-video";
 import { pool } from "@/lib/db"
+import { notifyChatAdded } from "@/lib/chat-notifications";
+import { isAllowedImage } from "@/utils/media-file-type";
 
 interface Props {
   title: string;
@@ -18,6 +20,13 @@ export const createGroup = async ({ title, description, picture }: Props) => {
     return {
       ok: false,
       message: "Debes iniciar sesión para crear tu grupo",
+    }
+  }
+
+  if (picture && !isAllowedImage(picture)) {
+    return {
+      ok: false,
+      message: "La foto debe ser JPG, PNG, GIF o WEBP",
     }
   }
 
@@ -58,6 +67,8 @@ export const createGroup = async ({ title, description, picture }: Props) => {
     }
 
     await client.query("COMMIT");
+
+    await notifyChatAdded(groupId, [session.user.id]);
 
     return {
       ok: true,
