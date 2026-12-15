@@ -4,7 +4,6 @@ import { sendMessage } from "@/actions/messages/send-message";
 import { stopTypingMessage } from "@/actions/messages/stop-typing-message";
 import { typingMessage } from "@/actions/messages/typing-message";
 import { SendHorizontal } from "lucide-react";
-import { useSession } from "next-auth/react";
 import { useRef } from "react";
 import { toast } from "sonner";
 
@@ -13,8 +12,6 @@ interface Props {
 }
 
 export const MessageInput = ({ chatId }: Props) => {
-  const { data: session } = useSession();
-
   const typingTimeout = useRef<NodeJS.Timeout | null>(null);
   const isTyping = useRef(false);
 
@@ -34,6 +31,13 @@ export const MessageInput = ({ chatId }: Props) => {
       return toast.error(message);
     }
 
+    // El mensaje enviado ya oculta el "escribiendo..." en los demás clientes
+    if (typingTimeout.current) {
+      clearTimeout(typingTimeout.current);
+      typingTimeout.current = null;
+    }
+    isTyping.current = false;
+
     textareaRef.current.value = "";
   };
 
@@ -43,12 +47,12 @@ export const MessageInput = ({ chatId }: Props) => {
     }
 
     if (!isTyping.current) {
-      typingMessage({ chatId, userId: session?.user?.id ?? '', userImage: session?.user?.profile_picture ?? '' })
+      typingMessage({ chatId });
       isTyping.current = true;
     }
 
     typingTimeout.current = setTimeout(() => {
-      stopTypingMessage({ chatId, userId: session?.user?.id ?? '' });
+      stopTypingMessage({ chatId });
       isTyping.current = false;
     }, 1500);
   };
@@ -61,6 +65,7 @@ export const MessageInput = ({ chatId }: Props) => {
         placeholder="Escribe un mensaje..."
         className="w-full p-1 field-sizing-content max-h-24 resize-none h-auto"
         ref={textareaRef}
+        maxLength={4000}
         onKeyDown={(e) => {
           if (e.key === "Enter" && !e.shiftKey) {
             e.preventDefault();

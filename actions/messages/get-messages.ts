@@ -1,5 +1,7 @@
 "use server";
 
+import { auth } from "@/lib/auth";
+import { canReadChat } from "@/lib/chat-access";
 import { pool } from "@/lib/db";
 
 interface Props {
@@ -7,7 +9,24 @@ interface Props {
 }
 
 export const getMessages = async ({ chatId }: Props) => {
+  const session = await auth();
+  const userId = session?.user?.id;
+
+  if (!userId) {
+    return {
+      ok: false,
+      message: "No autorizado",
+    };
+  }
+
   try {
+    if (!(await canReadChat(chatId, userId))) {
+      return {
+        ok: false,
+        message: "No tienes acceso a este chat",
+      };
+    }
+
     const result = await pool.query(
       `
     SELECT

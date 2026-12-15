@@ -1,154 +1,84 @@
 import { formatTimestampToHHMM } from "@/utils/format-timestamp-to-hhmm";
 import Image from "next/image";
+import clsx from "clsx";
 import { ImageZoom } from "../ui/ImageZoom";
 import { VideoPlayer } from "../ui/VideoPlayer";
-import { useSession } from "next-auth/react";
 import { Message } from "@/types/interfaces";
 
-export const MessageCard = ({
-  message_id,
-  content,
-  type,
-  file_url,
-  width,
-  height,
-  sent_at,
-  sender_id,
-  sender_name,
-  sender_avatar,
-  sender_username,
-}: Message) => {
-  const { data: session } = useSession();
+interface Props {
+  message: Message;
+  // Si el mensaje es del usuario de la sesión (burbuja a la derecha)
+  isOwn: boolean;
+  // Primer mensaje de una racha del mismo autor: muestra avatar y nombre
+  showSender: boolean;
+}
 
-  if (type === "text") {
-    if (sender_id === session?.user?.id) {
-      return (
-        <div className="chat chat-end">
-          <div className="chat-header">
-            {sender_name}
-            <time className="text-xs opacity-50">
-              {formatTimestampToHHMM(sent_at)}
-            </time>
-          </div>
-          <div className="chat-bubble wrap-break-word w-fit whitespace-pre-line bg-primary text-white">
-            {content}
-          </div>
-          <div className="chat-footer opacity-50">@{sender_username}</div>
-        </div>
-      );
-    } else {
-      return (
-        <div className="chat chat-start">
-          <div className="chat-image avatar">
-            <div className="w-10 rounded-full">
-              <Image
-                alt="user-avatar"
-                src={sender_avatar}
-                width={30}
-                height={30}
-              />
-            </div>
-          </div>
-          <div className="chat-header">
-            {sender_name}
-            <time className="text-xs opacity-50">
-              {formatTimestampToHHMM(sent_at)}
-            </time>
-          </div>
-          <div className="chat-bubble wrap-break-word w-fit whitespace-pre-line">
-            {content}
-          </div>
-          <div className="chat-footer opacity-50">@{sender_username}</div>
-        </div>
-      );
-    }
-  }
+export const MessageCard = ({ message, isOwn, showSender }: Props) => {
+  const {
+    content,
+    type,
+    file_url,
+    width,
+    height,
+    sent_at,
+    sender_name,
+    sender_avatar,
+    sender_username,
+  } = message;
 
-  if (type === "image") {
-    if (sender_id === session?.user?.id) {
-      return (
-        <div className="chat chat-end">
-          <div className="chat-header">
-            {sender_name}
-            <time className="text-xs opacity-50">
-              {formatTimestampToHHMM(sent_at)}
-            </time>
-          </div>
-          <div className="chat-bubble p-1 bg-primary w-fit sm:max-w-xs">
-            <ImageZoom fileUrl={file_url} width={width} height={height} />
-          </div>
-          <div className="chat-footer opacity-50">@{sender_username}</div>
-        </div>
-      );
-    } else {
-      return (
-        <div className="chat chat-start">
-          <div className="chat-image avatar">
-            <div className="w-10 rounded-full">
-              <Image
-                alt="user-avatar"
-                src={sender_avatar}
-                width={30}
-                height={30}
-              />
-            </div>
-          </div>
-          <div className="chat-header">
-            {sender_name}
-            <time className="text-xs opacity-50">
-              {formatTimestampToHHMM(sent_at)}
-            </time>
-          </div>
-          <div className="chat-bubble p-1 w-fit sm:max-w-xs">
-            <ImageZoom fileUrl={file_url} width={width} height={height} />
-          </div>
-          <div className="chat-footer opacity-50">@{sender_username}</div>
-        </div>
-      );
-    }
-  }
+  const isMedia = type === "image" || type === "video";
 
-  if (type === "video") {
-    if (sender_id === session?.user?.id) {
-      return (
-        <div className="chat chat-end">
-          <div className="chat-header">
-            {sender_name}
-            <time className="text-xs opacity-50">
-              {formatTimestampToHHMM(sent_at)}
-            </time>
-          </div>
-          <div className="chat-bubble p-1 bg-primary max-w-xs">
-            <VideoPlayer fileUrl={file_url} />
-          </div>
-          <div className="chat-footer opacity-50">@{sender_username}</div>
-        </div>
-      );
-    } else {
-      return (
-        <div className="chat chat-start">
-          <div className="chat-image avatar">
-            <div className="w-10 rounded-full">
+  return (
+    <div
+      className={clsx("chat", {
+        "chat-end": isOwn,
+        "chat-start": !isOwn,
+        "pt-0": !showSender,
+      })}
+    >
+      {/* Avatar solo en mensajes ajenos; en los siguientes de la racha dejamos el espacio */}
+      {!isOwn && (
+        <div className="chat-image avatar">
+          <div className="w-10 rounded-full">
+            {showSender && (
               <Image
-                alt="user-avatar"
-                src={sender_avatar}
-                width={30}
-                height={30}
+                alt={sender_name}
+                src={sender_avatar || "/user-default.png"}
+                width={40}
+                height={40}
               />
-            </div>
+            )}
           </div>
-          <div className="chat-header">
-            {sender_name}
-            <time className="text-xs opacity-50">
-              {formatTimestampToHHMM(sent_at)}
-            </time>
-          </div>
-          <div className="chat-bubble p-1 max-w-xs">
-            <VideoPlayer fileUrl={file_url} />
-          </div>
-          <div className="chat-footer opacity-50">@{sender_username}</div>
         </div>
-      );
-    }
-  }
+      )}
+
+      {!isOwn && showSender && (
+        <div className="chat-header" title={`@${sender_username}`}>
+          {sender_name}
+        </div>
+      )}
+
+      <div
+        className={clsx("chat-bubble", {
+          "chat-bubble-primary": isOwn,
+          "wrap-break-word whitespace-pre-line": type === "text",
+          "p-1": isMedia,
+          "sm:max-w-xs": type === "image",
+          "max-w-xs": type === "video",
+        })}
+      >
+        {type === "text" && content}
+
+        {type === "image" && (
+          <ImageZoom fileUrl={file_url} width={width} height={height} />
+        )}
+
+        {type === "video" && <VideoPlayer fileUrl={file_url} />}
+      </div>
+
+      <div className="chat-footer opacity-50">
+        <time className="text-xs">{formatTimestampToHHMM(sent_at)}</time>
+      </div>
+    </div>
+  );
 };
